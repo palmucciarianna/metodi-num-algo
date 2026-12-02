@@ -1434,7 +1434,12 @@ async function runCode() {
         }
     } catch(err) {
         printConsole("❌ ERRORE O TEST FALLITO:", "fail");
-        printConsole(err.message, "fail");
+        const rawMsg = (err && err.message) ? String(err.message) : String(err);
+        const execIdx = rawMsg.indexOf('  File "<exec>"');
+        const cleanMsg = execIdx !== -1
+            ? 'Traceback (most recent call last):\n' + rawMsg.slice(execIdx)
+            : rawMsg;
+        printConsole(cleanMsg, "fail");
     }
 }
 
