@@ -2072,27 +2072,44 @@ function setupModals() {
                 badge: 'Giorno 1 · Errori & Stabilità',
                 desc: 'Valuta f(x) = 1/(x-1) e g(x) = sqrt(x+1) - sqrt(x) vicino a punti critici, calcola l’errore relativo rispetto a una formula riformulata o ad alta precisione e traccia il grafico semilogy.',
                 comment: 'Commento d’esame: per x_k = 1 + 10^-k, la sottrazione x - 1 soffre di cancellazione numerica: le cifre significative di x si perdono all’aumentare di k, finché per k >= 16 x_k == 1.0 in float64 (eps ~ 2.22e-16) e si ha divisione per zero. Per sqrt(x+1)-sqrt(x) con x grandi, la razionalizzazione 1/(sqrt(x+1)+sqrt(x)) elimina la cancellazione ed è numericamente stabile.',
-                code: `import numpy as np
+                code: `# === CONSEGNA (Mock 1 — Simulazione IV) ===
+# 1. Valuta f(x) = 1 / (x - 1) nei punti x_k = 1 + 10^(-k) per k = 1..15.
+# 2. Confronta f_num con il valore esatto f_exact = 10^k e calcola l'errore relativo.
+# 3. Stampa la tabella (k, f_num, f_exact, err_rel) e traccia il grafico semilogy.
+# 4. Commenta perché l'errore cresce al crescere di k.
+
+import numpy as np
 import matplotlib.pyplot as plt
 
-# Mock 1: Cancellazione numerica e stabilità
 k_vals = np.arange(1, 16)
-x_k = 1.0 + 10.0**(-k_vals)
-f_num = 1.0 / (x_k - 1.0)
-f_exact = 10.0**k_vals
-err_rel = np.abs(f_num - f_exact) / np.abs(f_exact)
+x_k = # to do
+f_num = # to do
+f_exact = # to do
+err_rel = # to do
 
-for k, fn, fe, er in zip(k_vals, f_num, f_exact, err_rel):
-    print(f"k={k:2d} | f_num={fn:.6e} | f_exact={fe:.6e} | err_rel={er:.3e}")
+# TODO: stampa tabella e grafico plt.semilogy
 
-plt.figure(figsize=(7, 4))
-plt.semilogy(k_vals, np.maximum(err_rel, 1e-18), 'o-', label='Errore relativo 1/(x-1)')
-plt.xlabel('k (x_k = 1 + 10^-k)')
-plt.ylabel('Errore relativo')
-plt.title('Instabilità da cancellazione numerica')
-plt.grid(True, which='both', ls='--', alpha=0.5)
-plt.legend()
-plt.show()`
+
+# ==============================================================================
+# === SOLUZIONE COMMENTATA (non sbirciare prima di provare!) ===================
+# ==============================================================================
+# k_vals = np.arange(1, 16)
+# x_k = 1.0 + 10.0**(-k_vals)
+# f_num = 1.0 / (x_k - 1.0)
+# f_exact = 10.0**k_vals
+# err_rel = np.abs(f_num - f_exact) / np.abs(f_exact)
+#
+# for k, fn, fe, er in zip(k_vals, f_num, f_exact, err_rel):
+#     print(f"k={k:2d} | f_num={fn:.6e} | f_exact={fe:.6e} | err_rel={er:.3e}")
+#
+# plt.figure(figsize=(7, 4))
+# plt.semilogy(k_vals, np.maximum(err_rel, 1e-18), 'o-', label='Errore relativo 1/(x-1)')
+# plt.xlabel('k (x_k = 1 + 10^-k)')
+# plt.ylabel('Errore relativo')
+# plt.title('Instabilità da cancellazione numerica')
+# plt.grid(True, which='both', ls='--', alpha=0.5)
+# plt.legend()
+# plt.show()`
             },
             {
                 id: 'mock2',
@@ -2100,44 +2117,72 @@ plt.show()`
                 badge: 'Giorno 2 · Analisi Matrici Ax=b',
                 desc: 'Analizza forma, sparsità, simmetria, definita positività, dominanza diagonale e indice di condizionamento K2 su 3 matrici sintetiche per decidere il metodo ottimale (Cholesky, LU, CG, GS).',
                 comment: 'Commento d’esame: A1 è quadrata, densa, simmetrica e definita positiva (autovalori > 0) -> Cholesky LL^T (costo n^3/3, metà di LU) o CG se grande e sparsa. A2 è sparsa e a dominanza diagonale stretta -> Gauss-Seidel / SOR convergono (rho(T) < 1). A3 è rettangolare m > n o mal condizionata -> evitare eqnorm (quadra K(A)), usare qrLS o SVDLS.',
-                code: `import numpy as np
+                code: `# === CONSEGNA (Mock 2 — Analisi 3 Matrici stile Esame) ===
+# 1. Completa analizza_matrice(A, nome) stampando: dimensioni, nnz, % sparsità,
+#    simmetria, SPD, dominanza diagonale stretta (se quadrata) o rango (se rettangolare), K2.
+# 2. Visualizza la struttura di sparsità delle 3 matrici affiancate con plt.spy.
+# 3. Indica nel commento il metodo più adatto per A1, A2, A3.
+
+import numpy as np
 import matplotlib.pyplot as plt
 
 def analizza_matrice(A, nome="A"):
     m, n = A.shape
-    nnz = np.count_nonzero(A)
-    sparsita = 1.0 - nnz / (m * n)
+    nnz = # to do
+    sparsita = # to do
     print(f"=== {nome} ({m}x{n}) | nnz={nnz} | sparsità={sparsita*100:.1f}% ===")
     if m == n:
-        simm = np.allclose(A, A.T)
-        eigs = np.linalg.eigvals(A) if simm else None
-        spd = bool(simm and np.all(np.real(eigs) > 0))
-        diag = np.abs(np.diag(A))
-        off = np.sum(np.abs(A), axis=1) - diag
-        dd = bool(np.all(diag > off))
-        cond2 = np.linalg.cond(A, 2)
+        simm = # to do
+        spd = # to do
+        dd = # to do
+        cond2 = # to do
         print(f"  Simmetrica: {simm} | SPD: {spd} | Dom. Diagonale Stretta: {dd} | K2: {cond2:.3e}")
     else:
-        r = np.linalg.matrix_rank(A)
-        cond2 = np.linalg.cond(A, 2)
+        r = # to do
+        cond2 = # to do
         print(f"  Rettangolare | Rango: {r}/{min(m,n)} | K2: {cond2:.3e}")
 
 n = 40
-A1 = np.eye(n) * 4 + np.diag(np.ones(n-1), 1) + np.diag(np.ones(n-1), -1)  # SPD tridiagonale
+A1 = np.eye(n) * 4 + np.diag(np.ones(n-1), 1) + np.diag(np.ones(n-1), -1)
 A2 = np.eye(n) * 10 + np.random.RandomState(0).randn(n, n) * 0.05
 A2[np.abs(A2) < 0.08] = 0
 np.fill_diagonal(A2, 10.0)
-A3 = np.vander(np.linspace(0, 1, 25), 8)  # Sovradeterminata mal condizionata
+A3 = np.vander(np.linspace(0, 1, 25), 8)
 
-for mat, lbl in [(A1, "A1 (SPD)"), (A2, "A2 (Sparsa DD)"), (A3, "A3 (Vandermonde m>n)")]:
-    analizza_matrice(mat, lbl)
+# TODO: chiama analizza_matrice su A1, A2, A3 e traccia i 3 spy affiancati
 
-fig, axs = plt.subplots(1, 3, figsize=(10, 3))
-for ax, mat, lbl in zip(axs, [A1, A2, A3], ["A1 (spy)", "A2 (spy)", "A3 (spy)"]):
-    ax.spy(mat, markersize=3)
-    ax.set_title(lbl)
-plt.tight_layout()
-plt.show()`
+
+# ==============================================================================
+# === SOLUZIONE COMMENTATA (non sbirciare prima di provare!) ===================
+# ==============================================================================
+# def analizza_matrice(A, nome="A"):
+#     m, n = A.shape
+#     nnz = np.count_nonzero(A)
+#     sparsita = 1.0 - nnz / (m * n)
+#     print(f"=== {nome} ({m}x{n}) | nnz={nnz} | sparsità={sparsita*100:.1f}% ===")
+#     if m == n:
+#         simm = np.allclose(A, A.T)
+#         eigs = np.linalg.eigvals(A) if simm else None
+#         spd = bool(simm and np.all(np.real(eigs) > 0))
+#         diag = np.abs(np.diag(A))
+#         off = np.sum(np.abs(A), axis=1) - diag
+#         dd = bool(np.all(diag > off))
+#         cond2 = np.linalg.cond(A, 2)
+#         print(f"  Simmetrica: {simm} | SPD: {spd} | Dom. Diagonale Stretta: {dd} | K2: {cond2:.3e}")
+#     else:
+#         r = np.linalg.matrix_rank(A)
+#         cond2 = np.linalg.cond(A, 2)
+#         print(f"  Rettangolare | Rango: {r}/{min(m,n)} | K2: {cond2:.3e}")
+#
+# for mat, lbl in [(A1, "A1 (SPD)"), (A2, "A2 (Sparsa DD)"), (A3, "A3 (Vandermonde m>n)")]:
+#     analizza_matrice(mat, lbl)
+#
+# fig, axs = plt.subplots(1, 3, figsize=(10, 3))
+# for ax, mat, lbl in zip(axs, [A1, A2, A3], ["A1 (spy)", "A2 (spy)", "A3 (spy)"]):
+#     ax.spy(mat, markersize=3)
+#     ax.set_title(lbl)
+# plt.tight_layout()
+# plt.show()`
             },
             {
                 id: 'mock3',
@@ -2145,35 +2190,53 @@ plt.show()`
                 badge: 'Zeri 1D · Newton vs Bisezione',
                 desc: 'Confronta Bisezione e Newton su f(x) = e^x - 2x - 1, calcola la stima numerica dell’ordine di convergenza p e traccia le curve semilogy sullo stesso grafico.',
                 comment: 'Commento d’esame: Bisezione ha convergenza lineare garantita (p ~ 1, retta in semilogy), mentre Newton ha convergenza quadratica (p ~ 2, curva che precipita rapidamente) quando la radice è semplice e x0 è vicino alla soluzione.',
-                code: `import numpy as np
+                code: `# === CONSEGNA (Mock 3 — Zeri & Stima Ordine di Convergenza) ===
+# 1. Trova lo zero positivo di f(x) = e^x - 2x - 1 partendo da x0 = 2.0 con Newton
+#    (tol = 1e-12, max 20 iterazioni).
+# 2. Calcola la stima dell'ordine p usando le ultime differenze |x_{k+1} - x_k|.
+# 3. Traccia in semilogy l'andamento di |x_{k+1} - x_k| e commenta il risultato.
+
+import numpy as np
 import matplotlib.pyplot as plt
 
 f = lambda x: np.exp(x) - 2*x - 1
 fp = lambda x: np.exp(x) - 2
 
-# Newton
 xk = [2.0]
 for _ in range(20):
-    x_new = xk[-1] - f(xk[-1]) / fp(xk[-1])
+    x_new = # to do
     xk.append(x_new)
-    if abs(x_new - xk[-2]) < 1e-12:
+    if # to do:
         break
 
-err_n = np.abs(np.diff(xk))
-print("Iterazioni Newton:", len(xk)-1, "| Radice:", f"{xk[-1]:.12f}")
-if len(xk) >= 4:
-    d = np.abs(np.diff(xk))
-    p = np.log(d[-1] / d[-2]) / np.log(d[-2] / d[-3])
-    print(f"Ordine stimato Newton: p = {p:.3f}")
+# TODO: stima ordine p e grafico plt.semilogy
 
-plt.figure(figsize=(7, 4))
-plt.semilogy(range(1, len(err_n)+1), err_n, 'o-', label='Newton |x_{k+1}-x_k|')
-plt.xlabel('Iterazione k')
-plt.ylabel('Errore stimato')
-plt.title('Convergenza Newton (semilogy)')
-plt.grid(True, which='both', ls='--', alpha=0.5)
-plt.legend()
-plt.show()`
+
+# ==============================================================================
+# === SOLUZIONE COMMENTATA (non sbirciare prima di provare!) ===================
+# ==============================================================================
+# xk = [2.0]
+# for _ in range(20):
+#     x_new = xk[-1] - f(xk[-1]) / fp(xk[-1])
+#     xk.append(x_new)
+#     if abs(x_new - xk[-2]) < 1e-12:
+#         break
+#
+# err_n = np.abs(np.diff(xk))
+# print("Iterazioni Newton:", len(xk)-1, "| Radice:", f"{xk[-1]:.12f}")
+# if len(xk) >= 4:
+#     d = np.abs(np.diff(xk))
+#     p = np.log(d[-1] / d[-2]) / np.log(d[-2] / d[-3])
+#     print(f"Ordine stimato Newton: p = {p:.3f}")
+#
+# plt.figure(figsize=(7, 4))
+# plt.semilogy(range(1, len(err_n)+1), err_n, 'o-', label='Newton |x_{k+1}-x_k|')
+# plt.xlabel('Iterazione k')
+# plt.ylabel('Errore stimato')
+# plt.title('Convergenza Newton (semilogy)')
+# plt.grid(True, which='both', ls='--', alpha=0.5)
+# plt.legend()
+# plt.show()`
             },
             {
                 id: 'mock4',
@@ -2181,35 +2244,49 @@ plt.show()`
                 badge: 'Sovradeterminati & Interpolazione',
                 desc: 'Confronta la stabilità di eqnorm, qrLS e SVDLS su una matrice di Vandermonde mal condizionata e visualizza il fenomeno di Runge su nodi equispaziati vs Chebyshev.',
                 comment: 'Commento d’esame: su matrici con K(A) elevato, le equazioni normali (A^T A) elevano il condizionamento a K(A)^2 perdendo cifre significative; qrLS e SVDLS lavorano direttamente su A e mantengono K(A). Nell’interpolazione su [-5,5] di 1/(1+x^2), i nodi equispaziati mostrano oscillazioni ai bordi (Runge), risolte dai nodi di Chebyshev.',
-                code: `import numpy as np
+                code: `# === CONSEGNA (Mock 4 — Minimi Quadrati & Fenomeno di Runge) ===
+# 1. Costruisci A = np.vander(np.linspace(0, 1, 20), 10) e stampa K2(A) vs K2(A.T @ A).
+# 2. Interpola f(x) = 1/(1+x^2) su [-5, 5] con n=13 nodi equispaziati vs nodi di Chebyshev.
+# 3. Plotta f(x) e i due polinomi interpolanti nello stesso grafico e commenta Runge.
+
+import numpy as np
 import matplotlib.pyplot as plt
 
-# 1) Condizionamento A vs A^T A
 x = np.linspace(0, 1, 20)
 A = np.vander(x, 10)
-print(f"K2(A)     = {np.linalg.cond(A):.3e}")
-print(f"K2(A^T A) = {np.linalg.cond(A.T @ A):.3e}  <-- quadrato!")
+# TODO 1: stampa K2(A) e K2(A.T @ A)
 
-# 2) Fenomeno di Runge: equispaziati vs Chebyshev
 f_runge = lambda t: 1.0 / (1.0 + t**2)
 xx = np.linspace(-5, 5, 400)
 n_nodi = 13
-x_eq = np.linspace(-5, 5, n_nodi)
-k = np.arange(n_nodi)
-x_ch = 5 * np.cos((2*k + 1) * np.pi / (2 * n_nodi))
+x_eq = # to do
+x_ch = # to do (nodi di Chebyshev su [-5, 5])
 
-p_eq = np.polyval(np.polyfit(x_eq, f_runge(x_eq), n_nodi-1), xx)
-p_ch = np.polyval(np.polyfit(x_ch, f_runge(x_ch), n_nodi-1), xx)
+# TODO 2: calcola p_eq, p_ch e plotta il confronto
 
-plt.figure(figsize=(8, 4))
-plt.plot(xx, f_runge(xx), 'k-', lw=2, label='f(x) = 1/(1+x^2)')
-plt.plot(xx, p_eq, '--', label=f'Equispaziati (n={n_nodi}) - Runge')
-plt.plot(xx, p_ch, '-.', label=f'Chebyshev (n={n_nodi})')
-plt.ylim(-0.5, 1.5)
-plt.title('Fenomeno di Runge: Equispaziati vs Chebyshev')
-plt.grid(True, alpha=0.4)
-plt.legend()
-plt.show()`
+
+# ==============================================================================
+# === SOLUZIONE COMMENTATA (non sbirciare prima di provare!) ===================
+# ==============================================================================
+# print(f"K2(A)     = {np.linalg.cond(A):.3e}")
+# print(f"K2(A^T A) = {np.linalg.cond(A.T @ A):.3e}  <-- quadrato!")
+#
+# x_eq = np.linspace(-5, 5, n_nodi)
+# k = np.arange(n_nodi)
+# x_ch = 5 * np.cos((2*k + 1) * np.pi / (2 * n_nodi))
+#
+# p_eq = np.polyval(np.polyfit(x_eq, f_runge(x_eq), n_nodi-1), xx)
+# p_ch = np.polyval(np.polyfit(x_ch, f_runge(x_ch), n_nodi-1), xx)
+#
+# plt.figure(figsize=(8, 4))
+# plt.plot(xx, f_runge(xx), 'k-', lw=2, label='f(x) = 1/(1+x^2)')
+# plt.plot(xx, p_eq, '--', label=f'Equispaziati (n={n_nodi}) - Runge')
+# plt.plot(xx, p_ch, '-.', label=f'Chebyshev (n={n_nodi})')
+# plt.ylim(-0.5, 1.5)
+# plt.title('Fenomeno di Runge: Equispaziati vs Chebyshev')
+# plt.grid(True, alpha=0.4)
+# plt.legend()
+# plt.show()`
             }
         ];
 
