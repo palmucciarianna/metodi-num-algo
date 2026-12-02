@@ -278,7 +278,8 @@
             font-weight: 700;
             color: var(--accent);
         }
-        .ex-btn .check-badge { display: none; color: #16a34a; font-weight: bold; font-size: 1.05rem; margin-left: 8px; }
+        .ex-btn .check-badge { display: none; color: #16a34a; font-weight: bold; font-size: 1.05rem; margin-left: 8px; padding: 1px 6px; border-radius: 4px; cursor: pointer; transition: background 0.15s, color 0.15s; }
+        .ex-btn .check-badge:hover { background: rgba(220, 38, 38, 0.12); color: #dc2626; }
         .ex-btn.completed .check-badge { display: inline-block; }
 
         /* Workspace Principale */
@@ -1243,6 +1244,24 @@ async function init() {
 function renderSidebar() {
     const list = document.getElementById('ex-list');
     if (!list) return;
+
+    if (!list.dataset.badgeBound) {
+        list.dataset.badgeBound = '1';
+        list.addEventListener('click', (e) => {
+            const badge = e.target.closest('.check-badge');
+            if (!badge) return;
+            e.stopPropagation();
+            const btn = badge.closest('.ex-btn');
+            const id = btn && btn.getAttribute('data-id');
+            if (id && completedSet.has(id)) {
+                completedSet.delete(id);
+                try {
+                    localStorage.setItem('mn_completed', JSON.stringify([...completedSet]));
+                } catch(err) {}
+                updateProgress();
+            }
+        });
+    }
 
     // Fast path: if sidebar items are already pre-rendered in HTML, just bind events & sync state instantly
     const existingBtns = list.querySelectorAll('.ex-btn');
