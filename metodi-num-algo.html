@@ -380,7 +380,7 @@
         .output { color: var(--console-output); white-space: pre-wrap; }
 
         /* Plot Panel */
-        #plot-panel { flex: 0 0 240px; height: 240px; min-height: 120px; max-height: calc(100% - 120px); min-width: 0; display: flex; flex-direction: column; background: var(--bg-surface); border-top: 4px solid var(--border-color); overflow: hidden; transition: height .18s ease, flex-basis .18s ease; }
+        #plot-panel { flex: 0 0 340px; height: 340px; min-height: 140px; max-height: calc(100% - 100px); min-width: 0; display: flex; flex-direction: column; background: var(--bg-surface); border-top: 4px solid var(--border-color); overflow: hidden; transition: height .18s ease, flex-basis .18s ease; }
         #plot-panel.collapsed { flex-basis: 42px !important; height: 42px !important; min-height: 42px; }
         #plot-panel.collapsed #plot-resizer, #plot-panel.collapsed #plot-area, #plot-panel.collapsed #clear-plot { display: none; }
         #plot-resizer { height: 6px; flex: 0 0 6px; cursor: ns-resize; background: var(--border-color); border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-color); transition: background .15s; }
@@ -389,8 +389,10 @@
         .plot-controls { display: flex; align-items: center; gap: 6px; }
         .plot-controls button { border: 1px solid var(--btn-border); background: var(--btn-bg); color: var(--btn-text); border-radius: 4px; padding: 3px 8px; font-size: 12px; cursor: pointer; }
         .plot-controls button:hover { background: var(--bg-subtle); color: var(--accent); }
-        #plot-area { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 10px; background: var(--bg-surface); }
-        #plot-area img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        #plot-area { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 10px; background: var(--bg-surface); }
+        #plot-area:has(> :not(.plot-placeholder)) .plot-placeholder { display: none; }
+        #plot-area > div:not(.plot-placeholder) { max-width: 100%; max-height: 100%; display: flex; flex-direction: column; align-items: center; }
+        #plot-area img, #plot-area canvas { max-width: 100%; max-height: 100%; height: auto !important; width: auto !important; object-fit: contain; }
 
         /* Flashcard 3D Styles */
         .flashcard-wrap { perspective: 1200px; width: 100%; max-width: 650px; height: 320px; margin: 20px auto; }
@@ -1095,6 +1097,16 @@ function clearPlot() {
     plotArea.innerHTML = '<div class="plot-placeholder">I grafici generati con Matplotlib compariranno qui.</div>';
 }
 
+// Nasconde automaticamente il placeholder e apre il pannello quando Matplotlib disegna un grafico
+new MutationObserver(() => {
+    const hasPlot = Array.from(plotArea.children).some(el => !el.classList.contains('plot-placeholder'));
+    const ph = plotArea.querySelector('.plot-placeholder');
+    if (ph) ph.style.display = hasPlot ? 'none' : '';
+    if (hasPlot && plotPanel.classList.contains('collapsed')) {
+        setPlotCollapsed(false);
+    }
+}).observe(plotArea, { childList: true });
+
 function setPlotCollapsed(collapsed) {
     plotPanel.classList.toggle('collapsed', collapsed);
     togglePlotButton.textContent = collapsed ? 'Espandi' : 'Comprimi';
@@ -1109,8 +1121,8 @@ togglePlotButton.addEventListener('click', () => setPlotCollapsed(!plotPanel.cla
 const consoleWrap = document.getElementById('console-wrap');
 const consoleSize = document.getElementById('console-size');
 const resizer = document.getElementById('console-resizer');
-let consoleHeight = 250;
-let plotHeight = 240;
+let consoleHeight = 220;
+let plotHeight = 340;
 
 function workspaceHeight() {
     const main = document.getElementById('main').getBoundingClientRect();
