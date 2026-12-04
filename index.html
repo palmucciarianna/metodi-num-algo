@@ -392,9 +392,6 @@
         #plot-area { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 10px; background: var(--bg-surface); }
         #plot-area:has(> :not(.plot-placeholder)) .plot-placeholder { display: none; }
         #plot-area > div:not(.plot-placeholder) { max-width: 100%; max-height: 100%; display: flex; flex-direction: column; align-items: center; }
-        #plot-area > div:not(.plot-placeholder) > div:has(button),
-        #plot-area .matplotlib-toolbar,
-        #plot-area .mpl-toolbar { display: none !important; }
         #plot-area img, #plot-area canvas { max-width: 100%; max-height: 100%; height: auto !important; width: auto !important; object-fit: contain; }
 
         /* Flashcard 3D Styles */
@@ -1100,15 +1097,20 @@ function clearPlot() {
     plotArea.innerHTML = '<div class="plot-placeholder">I grafici generati con Matplotlib compariranno qui.</div>';
 }
 
-// Nasconde automaticamente il placeholder e apre il pannello quando Matplotlib disegna un grafico
+// Nasconde automaticamente il placeholder, apre il pannello e rimuove solo i pulsanti vuoti di Matplotlib (mantiene PDF/PNG/SVG)
 new MutationObserver(() => {
     const hasPlot = Array.from(plotArea.children).some(el => !el.classList.contains('plot-placeholder'));
     const ph = plotArea.querySelector('.plot-placeholder');
     if (ph) ph.style.display = hasPlot ? 'none' : '';
-    if (hasPlot && plotPanel.classList.contains('collapsed')) {
-        setPlotCollapsed(false);
+    if (hasPlot) {
+        plotArea.querySelectorAll('button').forEach(btn => {
+            if (!btn.textContent.trim()) btn.style.display = 'none';
+        });
+        if (plotPanel.classList.contains('collapsed')) {
+            setPlotCollapsed(false);
+        }
     }
-}).observe(plotArea, { childList: true });
+}).observe(plotArea, { childList: true, subtree: true });
 
 function setPlotCollapsed(collapsed) {
     plotPanel.classList.toggle('collapsed', collapsed);
